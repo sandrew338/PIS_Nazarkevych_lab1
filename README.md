@@ -129,3 +129,30 @@ mlflow ui --host 127.0.0.1 --port 5000
 - Runs і артефакти зберігаються локально в `mlruns/` (у git не комітиться).
 - Model Registry: вкладка **Models** в UI, модель `CustomerChurnClassifier`; кожен запуск створює нову версію.
 - Вибір найкращої моделі описано в `reports/model_selection.md`.
+### CI/CD
+
+![MLOps CI](https://github.com/sandrew338/PIS_Nazarkevych_lab1/actions/workflows/mlops-ci.yml/badge.svg?branch=lab5)
+
+Проєкт використовує GitHub Actions workflow `MLOps CI` (`.github/workflows/mlops-ci.yml`).
+Він запускається при push у `main`, `master`, `lab5`, при pull request і вручну.
+
+Pipeline виконує:
+
+- встановлення залежностей;
+- перевірку Python-коду (`python -m compileall`);
+- тести (`python -m pytest -q`);
+- валідацію даних;
+- створення версії датасету;
+- smoke training;
+- Docker build.
+
+Локально ті самі перевірки:
+```bash
+python -m compileall src app tests
+python -m pytest -q
+python src/validate_data.py
+python src/version_data.py
+python src/train.py
+docker build -t churn-api-local:latest .
+```
+Опис можливих CD-кроків: `reports/cicd_notes.md`.

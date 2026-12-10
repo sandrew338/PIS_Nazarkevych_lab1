@@ -2,13 +2,15 @@ name: MLOps CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [ main, master, lab5 ]
   pull_request:
-    branches: [main, master]
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   test-train-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -17,7 +19,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
 
       - name: Install dependencies
         run: |
@@ -28,7 +31,7 @@ jobs:
         run: python -m compileall src app tests
 
       - name: Run tests
-        run: pytest -q
+        run: python -m pytest -q
 
       - name: Validate data
         run: python src/validate_data.py
