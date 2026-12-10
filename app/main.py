@@ -7,6 +7,7 @@ import joblib
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from app.monitoring import log_prediction
 from app.preprocessing import to_model_input
 
 MODEL_PATH = Path("models/latest_model.joblib")
@@ -70,9 +71,12 @@ def predict(payload: ChurnRequest) -> Dict[str, Any]:
     if model is None:
         raise HTTPException(status_code=503, detail="Model is not loaded")
 
-    X = to_model_input(payload.model_dump(), state["columns"])
+    payload_dict = payload.model_dump()
+    X = to_model_input(payload_dict, state["columns"])
     prediction = int(model.predict(X)[0])
     probability = float(model.predict_proba(X)[0][1])
+
+    log_prediction(payload_dict, prediction, round(probability, 4))
 
     return {
         "churn_prediction": prediction,

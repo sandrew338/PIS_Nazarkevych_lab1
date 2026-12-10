@@ -156,3 +156,27 @@ python src/train.py
 docker build -t churn-api-local:latest .
 ```
 Опис можливих CD-кроків: `reports/cicd_notes.md`.
+
+### Monitoring and retraining
+
+API логує inference-запити (час, ознаки, прогноз, ймовірність) у `logs/predictions.jsonl`
+(реальний лог не комітиться; приклад – `logs/predictions_example.jsonl`).
+Код логування: `app/monitoring.py`.
+
+Production-like дані з навмисним зсувом (імітація drift) генерує `src/make_production_sample.py`
+у `data/monitoring/production_sample.csv`.
+
+Drift detection запускається командою:
+
+```bash
+python src/detect_drift.py
+```
+
+Скрипт порівнює середні `tenure`, `MonthlyCharges`, `TotalCharges` тренувального та нового датасету
+(поріг відносної зміни 0.2). Звіт зберігається у `reports/drift_report.json`.
+Політика перенавчання описана у `reports/retraining_policy.md`.
+
+Запуск контейнера з доступом до логів на хості:
+```powershell
+docker run --rm -p 8000:8000 -v "${PWD}/logs:/app/logs" churn-api:latest
+```

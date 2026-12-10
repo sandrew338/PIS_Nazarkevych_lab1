@@ -1,0 +1,31 @@
+{
+  "reference_data": "data/processed/churn_v1.csv",
+  "current_data": "data/monitoring/production_sample.csv",
+  "threshold": 0.2,
+  "drifted_columns": [
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges"
+  ],
+  "overall_status": "drift_detected",
+  "details": {
+    "tenure": {
+      "reference_mean": 32.37114865824223,
+      "current_mean": 14.566666666666666,
+      "relative_change": 0.5500108191879761,
+      "drift_detected": true
+    },
+    "MonthlyCharges": {
+      "reference_mean": 64.76169246059918,
+      "current_mean": 88.70899999999999,
+      "relative_change": 0.36977581390372527,
+      "drift_detected": true
+    },
+    "TotalCharges": {
+      "reference_mean": 2279.7343035638223,
+      "current_mean": 1447.958,
+      "relative_change": 0.3648566862653853,
+      "drift_detected": true
+    }
+  }
+}
